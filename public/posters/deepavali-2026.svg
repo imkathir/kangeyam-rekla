@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+<defs>
+ <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4C1D95"/><stop offset="1" stop-color="#9A3412"/></linearGradient>
+ <radialGradient id="sun" cx=".78" cy=".3" r=".35"><stop offset="0" stop-color="#FB923C" stop-opacity=".55"/><stop offset="1" stop-color="#FB923C" stop-opacity="0"/></radialGradient>
+ <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#fff" opacity=".07"/></pattern>
+</defs>
+<rect width="1200" height="750" fill="url(#g)"/>
+<rect width="1200" height="750" fill="url(#dots)"/>
+<rect width="1200" height="750" fill="url(#sun)"/>
+<path d="M0 600 Q300 560 600 590 T1200 570 V750 H0z" fill="#000" opacity=".28"/>
+<g opacity=".95" transform="translate(660 520)">
+ 
+<g transform="translate(80 0) scale(1.05)" fill="#0b0b0b">
+  <ellipse cx="0" cy="0" rx="62" ry="30"/>
+  <path d="M-48 -18 q-10 -26 8 -30 l20 6z"/>
+  <path d="M40 -22 q30 -10 46 4 q8 10 2 22 q-14 8 -30 0 z"/>
+  <path d="M70 -20 q4 -22 -10 -30" stroke="#0b0b0b" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M82 -16 q16 -16 10 -34" stroke="#0b0b0b" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M-42 20 l-14 46 M-22 22 l6 44 M30 22 l-10 44 M46 18 l18 42" stroke="#0b0b0b" stroke-width="11" stroke-linecap="round"/>
+  <path d="M-60 -6 q-26 10 -30 34" stroke="#0b0b0b" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g>
+ 
+<g transform="translate(0 0) scale(1.05)" fill="#1c1917">
+  <ellipse cx="0" cy="0" rx="62" ry="30"/>
+  <path d="M-48 -18 q-10 -26 8 -30 l20 6z"/>
+  <path d="M40 -22 q30 -10 46 4 q8 10 2 22 q-14 8 -30 0 z"/>
+  <path d="M70 -20 q4 -22 -10 -30" stroke="#1c1917" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M82 -16 q16 -16 10 -34" stroke="#1c1917" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M-42 20 l-14 46 M-22 22 l6 44 M30 22 l-10 44 M46 18 l18 42" stroke="#1c1917" stroke-width="11" stroke-linecap="round"/>
+  <path d="M-60 -6 q-26 10 -30 34" stroke="#1c1917" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g>
+ <path d="M-120 -10 L-60 -10" stroke="#0b0b0b" stroke-width="8"/>
+ <rect x="-330" y="-40" width="230" height="22" rx="6" fill="#0b0b0b"/>
+ <path d="M-330 -18 L-110 -18" stroke="#FB923C" stroke-width="3"/>
+ <circle cx="-240" cy="40" r="78" fill="none" stroke="#0b0b0b" stroke-width="14"/>
+ <circle cx="-240" cy="40" r="10" fill="#0b0b0b"/>
+ <line x1="-240" y1="40" x2="-166" y2="40" stroke="#0b0b0b" stroke-width="7"/><line x1="-240" y1="40" x2="-187.6740981921955" y2="92.32590180780451" stroke="#0b0b0b" stroke-width="7"/><line x1="-240" y1="40" x2="-240" y2="114" stroke="#0b0b0b" stroke-width="7"/><line x1="-240" y1="40" x2="-292.3259018078045" y2="92.32590180780451" stroke="#0b0b0b" stroke-width="7"/><line x1="-240" y1="40" x2="-314" y2="40.00000000000001" stroke="#0b0b0b" stroke-width="7"/><line x1="-240" y1="40" x2="-292.32590180780454" y2="-12.325901807804513" stroke="#0b0b0b" stroke-width="7"/><line x1="-240" y1="40" x2="-240" y2="-34" stroke="#0b0b0b" stroke-width="7"/><line x1="-240" y1="40" x2="-187.6740981921955" y2="-12.325901807804527" stroke="#0b0b0b" stroke-width="7"/>
+ <path d="M-200 -42 q6 -60 -16 -86 q-18 -6 -24 14 q10 30 12 72z" fill="#0b0b0b"/>
+ <circle cx="-224" cy="-140" r="17" fill="#0b0b0b"/>
+ <path d="M-210 -110 q50 0 110 60" stroke="#0b0b0b" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M-440 120 q-30 -40 -80 -30 M-460 140 q-60 -20 -120 0" stroke="#fff" stroke-opacity=".2" stroke-width="6" fill="none" stroke-linecap="round"/>
+</g>
+<text x="70" y="215" font-family="Noto Sans Tamil, Latha, sans-serif" font-size="74" font-weight="800" fill="#fff">தீபாவளி ரேக்ளா போட்டி</text>
+<text x="74" y="272" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="6" fill="#FB923C">DEEPAVALI REKLA RACE 2026</text>
+<rect x="74" y="300" width="520" height="54" rx="27" fill="#fff" fill-opacity=".12"/>
+<text x="102" y="336" font-family="Noto Sans Tamil, Latha, sans-serif" font-size="26" font-weight="600" fill="#fff">பொள்ளாச்சி · 25 அக்டோபர் 2026</text>
+
+</svg>
