@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
+import { T } from "./T";
 
 export default function Footer() {
   return (
@@ -13,16 +14,20 @@ export default function Footer() {
           </div>
         </div>
         <div className="text-sm text-slate-600">
-          <p className="font-semibold text-slate-800">விரைவு இணைப்புகள் / Quick links</p>
+          <T className="font-semibold text-slate-800" ta="விரைவு இணைப்புகள்" en="Quick links" />
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-            <Link href="/" className="hover:text-navy">போட்டி / Events</Link>
-            <Link href="/results" className="hover:text-navy">முடிவுகள் / Results</Link>
-            <Link href="/contact" className="hover:text-navy">தொடர்பு / Contact</Link>
+            <Link href="/" className="hover:text-navy"><T ta="போட்டி" en="Events" inline /></Link>
+            <Link href="/results" className="hover:text-navy"><T ta="முடிவுகள்" en="Results" inline /></Link>
+            <Link href="/contact" className="hover:text-navy"><T ta="தொடர்பு" en="Contact" inline /></Link>
           </div>
         </div>
-        <p className="text-xs text-slate-500 sm:text-right">
-          பாரம்பரிய ரேக்ளா பந்தயம் · Celebrating the traditional bullock-cart race of Kangeyam.<br />© {new Date().getFullYear()} Kangeyam Rekla Registration
-        </p>
+        <div className="text-xs text-slate-500 sm:text-right">
+          <T
+            ta="பாரம்பரிய ரேக்ளா பந்தயம் · காங்கேயத்தின் பாரம்பரிய காளை வண்டி பந்தயத்தைக் கொண்டாடுகிறோம்."
+            en="Celebrating the traditional bullock-cart race of Kangeyam."
+          />
+          <p className="mt-1">© {new Date().getFullYear()} Kangeyam Rekla Registration</p>
+        </div>
       </div>
     </footer>
   );

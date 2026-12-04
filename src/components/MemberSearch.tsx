@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Search, Loader2, BadgeCheck, X, Lock, Pencil, AlertTriangle } from "lucide-react";
+import { T } from "./T";
+import { useLang } from "./useLang";
 
 export interface MemberHit {
   id: string; name: string; name_ta?: string | null; village: string; bull_name?: string | null; verified: boolean; phone_masked: string;
@@ -14,15 +16,15 @@ export function MemberCard({ m, onClear, compact = false }: { m: MemberHit; onCl
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="truncate font-semibold text-slate-900">{m.name_ta ? <span className="font-tamil">{m.name_ta}</span> : m.name}</p>
+          <p className="truncate font-semibold text-slate-900"><T ta={<span className="font-tamil">{m.name_ta || m.name}</span>} en={m.name} inline /></p>
           {m.verified ? (
-            <span className="badge bg-emerald-600 text-white"><BadgeCheck size={12} /> VERIFIED</span>
+            <span className="badge bg-emerald-600 text-white"><BadgeCheck size={12} /> <T ta="சரிபார்க்கப்பட்டது" en="VERIFIED" inline /></span>
           ) : (
-            <span className="badge-amber"><AlertTriangle size={12} /> NOT VERIFIED</span>
+            <span className="badge-amber"><AlertTriangle size={12} /> <T ta="சரிபார்க்கப்படவில்லை" en="NOT VERIFIED" inline /></span>
           )}
         </div>
         <p className="truncate text-xs text-slate-500">
-          {m.name_ta ? `${m.name} · ` : ""}<span className="font-semibold text-slate-700">ID: {m.id}</span> · {m.village}{m.bull_name ? ` · ${m.bull_name}` : ""}
+          <span className="font-semibold text-slate-700">ID: {m.id}</span> · {m.village}{m.bull_name ? ` · ${m.bull_name}` : ""}
         </p>
       </div>
       {onClear && (
@@ -44,6 +46,7 @@ export default function MemberSearch({
   onPhoneChange: (p: string | null) => void;
   excludeId?: string | null;
 }) {
+  const lang = useLang();
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<MemberHit[]>([]);
   const [loading, setLoading] = useState(false);
@@ -80,17 +83,17 @@ export default function MemberSearch({
         <>
           <MemberCard m={value} onClear={() => onChange(null)} />
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-600">கைபேசி எண் <span className="font-normal text-slate-400">/ Mobile Number (WhatsApp)</span></label>
+            <label className="mb-1 block text-xs font-semibold text-slate-600"><T ta="கைபேசி எண் (வாட்ஸ்அப்)" en="Mobile Number (WhatsApp)" inline /></label>
             {phone === null ? (
               <div className="flex gap-2">
-                <div className="input flex items-center gap-2 bg-slate-50 text-slate-600"><Lock size={14} className="text-slate-400" /> +91 {value.phone_masked} <span className="ml-auto text-[11px] text-emerald-700">பதிவு எண் / Registered</span></div>
-                <button type="button" onClick={() => onPhoneChange("")} className="btn-outline shrink-0 px-3" title="Edit"><Pencil size={14} /> <span className="hidden sm:inline">மாற்று</span></button>
+                <div className="input flex items-center gap-2 bg-slate-50 text-slate-600"><Lock size={14} className="text-slate-400" /> +91 {value.phone_masked} <span className="ml-auto text-[11px] text-emerald-700"><T ta="பதிவு எண்" en="Registered" inline /></span></div>
+                <button type="button" onClick={() => onPhoneChange("")} className="btn-outline shrink-0 px-3" title="Edit"><Pencil size={14} /> <span className="hidden sm:inline"><T ta="மாற்று" en="Edit" inline /></span></button>
               </div>
             ) : (
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-500">+91</span>
-                  <input className="input pl-12" inputMode="numeric" maxLength={10} autoFocus placeholder="10 இலக்க எண் / 10-digit number"
+                  <input className="input pl-12" inputMode="numeric" maxLength={10} autoFocus placeholder="10-digit number"
                     value={phone} onChange={(e) => onPhoneChange(e.target.value.replace(/\D/g, "").slice(0, 10))} />
                 </div>
                 <button type="button" onClick={() => onPhoneChange(null)} className="btn-outline shrink-0 px-3" title="Use registered"><Lock size={14} /></button>
@@ -103,7 +106,7 @@ export default function MemberSearch({
           <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             className="input pl-10"
-            placeholder="உறுப்பினர் எண் அல்லது பெயர் / Member ID or Name (e.g. 19)"
+            placeholder={lang === "ta" ? "உறுப்பினர் எண் அல்லது பெயர் (எ.கா. 19)" : "Member ID or Name (e.g. 19)"}
             value={q}
             onChange={(e) => { setQ(e.target.value); setOpen(true); }}
             onFocus={() => setOpen(true)}
@@ -117,7 +120,7 @@ export default function MemberSearch({
           {open && q.trim() && !loading && (
             <div className="absolute z-30 mt-1.5 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
               {hits.length === 0 ? (
-                <p className="p-3 text-center text-sm text-slate-500">உறுப்பினர் இல்லை / No member found</p>
+                <p className="p-3 text-center text-sm text-slate-500"><T ta="உறுப்பினர் இல்லை" en="No member found" inline /></p>
               ) : hits.map((m, i) => (
                 <button type="button" key={m.id} disabled={!m.verified} onMouseEnter={() => setHi(i)} onClick={() => pick(m)}
                   className={`flex w-full items-center gap-3 rounded-lg p-2.5 text-left disabled:opacity-60 ${i === hi ? "bg-slate-100" : ""}`}>
@@ -126,7 +129,7 @@ export default function MemberSearch({
                     <p className="truncate text-sm font-semibold">{m.name_ta ? `${m.name_ta} · ` : ""}{m.name}</p>
                     <p className="text-xs text-slate-500">ID: <b>{m.id}</b> · {m.village}</p>
                   </div>
-                  {m.verified ? <BadgeCheck size={18} className="text-emerald-600" /> : <span className="text-[10px] font-bold text-amber-600">NOT VERIFIED</span>}
+                  {m.verified ? <BadgeCheck size={18} className="text-emerald-600" /> : <span className="text-[10px] font-bold text-amber-600"><T ta="சரிபார்ப்பு இல்லை" en="NOT VERIFIED" inline /></span>}
                 </button>
               ))}
             </div>

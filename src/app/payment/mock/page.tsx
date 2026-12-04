@@ -11,7 +11,7 @@ export default async function MockPay({ searchParams }: { searchParams: Promise<
   if (!reg) notFound();
   if (reg.status === "PAID") redirect(`/payment/callback?order_id=${reg.order_id}`);
   const { event } = await registrationView(reg);
-  const upi = `upi://pay?pa=${process.env.UPI_VPA || "kongurekla@upi"}&pn=${encodeURIComponent("Kangeyam Rekla Registration")}&am=${Number(reg.amount).toFixed(2)}&cu=INR&tn=${reg.order_id}`;
+  const upi = `upi://pay?pa=${process.env.UPI_VPA || "kangeyamrekla@upi"}&pn=${encodeURIComponent("Kangeyam Rekla Registration")}&am=${Number(reg.amount).toFixed(2)}&cu=INR&tn=${reg.order_id}`;
   const qr = await QRCode.toDataURL(upi, { margin: 1, width: 240, color: { dark: "#0F172A" } });
-  return <MockGateway orderId={reg.order_id} amount={reg.amount} eventName={event.title_ta} qr={qr} registrationId={reg.id} />;
+  return <MockGateway orderId={reg.order_id} amount={Number(reg.amount)} eventNameTa={event.title_ta} eventNameEn={event.title_en} qr={qr} registrationId={reg.id} />;
 }

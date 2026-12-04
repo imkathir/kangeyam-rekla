@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, CreditCard } from "lucide-react";
 import { fmtINR } from "@/lib/format";
+import { T } from "./T";
 
 function loadScript(src: string) {
   return new Promise<void>((res, rej) => {
@@ -61,7 +62,7 @@ export default function PayButton({ registrationId, amount }: { registrationId: 
       {err && <p className="mb-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 ring-1 ring-rose-200">{err}</p>}
       <button onClick={pay} disabled={busy} className="btn-primary w-full py-3.5 text-base">
         {busy ? <Loader2 size={18} className="animate-spin" /> : <CreditCard size={18} />}
-        <span className="font-tamil">{fmtINR(amount)} செலுத்தவும்</span> <span className="font-normal opacity-70">/ Pay Now</span>
+        <T ta={<span className="font-tamil">{fmtINR(amount)} செலுத்தவும்</span>} en={`Pay ${fmtINR(amount)} Now`} inline />
       </button>
     </div>
   );

@@ -3,10 +3,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Ticket, CheckCircle2, XCircle, Users, CalendarDays, ShieldAlert, ArrowRight } from "lucide-react";
 import type { Distance, RaceEvent } from "@/lib/types";
-import { fmtDateTa, fmtINR } from "@/lib/format";
+import { fmtINR } from "@/lib/format";
 import MemberSearch, { MemberHit } from "./MemberSearch";
+import { T, Dates } from "./T";
 
-type CouponState = { status: "idle" | "checking" | "ok" | "bad"; discount: number; msg?: string; tier?: string };
+type CouponState = { status: "idle" | "checking" | "ok" | "bad"; discount: number; msgTa?: string; msgEn?: string; tier?: string };
+
+const DIV_TA = { general: "பொது காளைகள்", prize: "பரிசு காளைகள்" } as const;
+const DIV_EN = { general: "General Bulls", prize: "Prize Bulls" } as const;
 
 export default function RegistrationForm({ event, distances, counts }: { event: RaceEvent; distances: Distance[]; counts: Record<string, number> }) {
   const router = useRouter();
@@ -28,24 +32,23 @@ export default function RegistrationForm({ event, distances, counts }: { event: 
 
   const isFull = (d: Distance) => !!d.cap && (counts[d.id] || 0) >= d.cap;
 
-  // default distance per division (prefer 200 M)
   useEffect(() => {
     const avail = list.filter((d) => !isFull(d));
     const def = avail.find((d) => d.distance_m === 200) || avail[0];
     setDistanceId(def?.id || "");
   }, [division]); // eslint-disable-line
 
-  // reset coupon on distance change
   useEffect(() => { setCode(""); setCoupon({ status: "idle", discount: 0 }); }, [distanceId]);
 
-  // real-time coupon validation (debounced)
   useEffect(() => {
     if (!distance?.coupon_enabled || code.trim().length < 3) { setCoupon({ status: "idle", discount: 0 }); return; }
     setCoupon((c) => ({ ...c, status: "checking" }));
     const t = setTimeout(async () => {
       const r = await fetch("/api/coupons/validate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ distanceId: distance.id, code }) });
       const d = await r.json();
-      setCoupon(d.ok ? { status: "ok", discount: d.discount, msg: `${d.message_ta} · ${d.message_en}`, tier: d.tier } : { status: "bad", discount: 0, msg: `${d.message_ta} · ${d.message_en}` });
+      setCoupon(d.ok
+        ? { status: "ok", discount: d.discount, msgTa: d.message_ta, msgEn: d.message_en, tier: d.tier }
+        : { status: "bad", discount: 0, msgTa: d.message_ta, msgEn: d.message_en });
     }, 450);
     return () => clearTimeout(t);
   }, [code, distance]);
@@ -53,18 +56,21 @@ export default function RegistrationForm({ event, distances, counts }: { event: 
   const fee = distance ? Number(distance.fee) : 0;
   const total = Math.max(0, fee - (coupon.status === "ok" ? coupon.discount : 0));
 
-  const problems: string[] = [];
-  if (!distance) problems.push("தூரப் பிரிவு / Distance");
-  if (!p1) problems.push("போட்டியாளர் 01 / Participant 01");
-  if (!same && !p2) problems.push("போட்டியாளர் 02 / Participant 02");
-  if (p1Phone !== null && p1Phone.length !== 10) problems.push("கைபேசி 01 / Mobile 01");
-  if (!same && p2Phone !== null && p2Phone.length !== 10) problems.push("கைபேசி 02 / Mobile 02");
-  if (distance?.coupon_required && coupon.status !== "ok") problems.push("தகுதிக் குறியீடு / Eligibility code");
-  if (distance?.coupon_enabled && code.trim() && coupon.status === "bad") problems.push("குறியீடு / Coupon");
+  const problems: { ta: string; en: string }[] = [];
+  if (!distance) problems.push({ ta: "தூரப் பிரிவு", en: "distance" });
+  if (!p1) problems.push({ ta: "போட்டியாளர் 01", en: "participant 01" });
+  if (!same && !p2) problems.push({ ta: "போட்டியாளர் 02", en: "participant 02" });
+  if (p1Phone !== null && p1Phone.length !== 10) problems.push({ ta: "கைபேசி 01", en: "mobile 01" });
+  if (!same && p2Phone !== null && p2Phone.length !== 10) problems.push({ ta: "கைபேசி 02", en: "mobile 02" });
+  if (distance?.coupon_required && coupon.status !== "ok") problems.push({ ta: "தகுதிக் குறியீடு", en: "eligibility code" });
+  if (distance?.coupon_enabled && code.trim() && coupon.status === "bad") problems.push({ ta: "குறியீடு", en: "coupon" });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (problems.length) { setError(`பூர்த்தி செய்யவும் / Please complete: ${problems.join(", ")}`); return; }
+    if (problems.length) {
+      setError(`Please complete: ${problems.map((p) => `${p.en} (${p.ta})`).join(", ")}`);
+      return;
+    }
     setSubmitting(true); setError("");
     try {
       const r = await fetch("/api/registrations", {
@@ -85,7 +91,7 @@ export default function RegistrationForm({ event, distances, counts }: { event: 
   return (
     <form onSubmit={submit} className="card overflow-hidden">
       <div className="border-b border-slate-100 p-5">
-        <h2 className="flex flex-wrap items-center gap-x-2 text-lg font-extrabold text-navy"><Ticket size={20} /> <span className="font-tamil">வண்டி பதிவு</span> <span className="font-medium text-slate-400">/ Cart Registration</span></h2>
+        <h2 className="flex flex-wrap items-center gap-x-2 text-lg font-extrabold text-navy"><Ticket size={20} /> <T ta={<span className="font-tamil">வண்டி பதிவு</span>} en="Cart Registration" inline /></h2>
       </div>
 
       {/* 1. Division tabs */}
@@ -96,8 +102,7 @@ export default function RegistrationForm({ event, distances, counts }: { event: 
             return (
               <button type="button" key={dv} disabled={!n} onClick={() => setDivision(dv)}
                 className={`rounded-lg px-3 py-2.5 text-sm font-bold transition disabled:opacity-40 ${division === dv ? "bg-white text-navy shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-                <span className="font-tamil">{dv === "general" ? "பொது காளைகள்" : "பரிசு காளைகள்"}</span>
-                <span className="block text-[11px] font-medium opacity-70">{dv === "general" ? "General Bulls" : "Prize Bulls"}</span>
+                <T ta={<span className="font-tamil">{DIV_TA[dv]}</span>} en={DIV_EN[dv]} />
               </button>
             );
           })}
@@ -106,7 +111,7 @@ export default function RegistrationForm({ event, distances, counts }: { event: 
 
       {/* 2. Distance & category */}
       <div className="p-5">
-        <p className="label">தூரம் &amp; பிரிவு <small>/ Distance &amp; Category</small></p>
+        <p className="label"><T ta="தூரம் & பிரிவு" en="Distance & Category" inline /></p>
         <div className="grid gap-3 sm:grid-cols-2">
           {list.map((d) => {
             const full = isFull(d);
@@ -118,13 +123,12 @@ export default function RegistrationForm({ event, distances, counts }: { event: 
                   <span className="text-base font-extrabold">{d.distance_m}</span><span className="text-[10px] font-bold">M</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-tamil text-sm font-bold text-slate-900">{d.category_ta}</p>
-                  <p className="truncate text-xs text-slate-500">{d.category_en}{d.label ? ` · ${d.label}` : ""}</p>
-                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500"><CalendarDays size={11} /> {fmtDateTa(d.race_date || event.date)}</p>
+                  <T className="text-sm font-bold text-slate-900" ta={<span className="font-tamil">{d.category_ta}</span>} en={<>{d.category_en}{d.label ? ` · ${d.label}` : ""}</>} />
+                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500"><CalendarDays size={11} /> <Dates d={d.race_date || event.date} /></p>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                     <span className="text-sm font-extrabold text-navy">{fmtINR(d.fee)}</span>
-                    {d.coupon_required ? <span className="badge-amber">CODE REQUIRED</span> : d.coupon_enabled ? <span className="badge-slate">COUPON</span> : null}
-                    {full && <span className="badge-red">FULL</span>}
+                    {d.coupon_required ? <span className="badge-amber"><T ta="குறியீடு அவசியம்" en="CODE REQUIRED" inline /></span> : d.coupon_enabled ? <span className="badge-slate"><T ta="கூப்பன்" en="COUPON" inline /></span> : null}
+                    {full && <span className="badge-red"><T ta="நிரம்பியது" en="FULL" inline /></span>}
                   </div>
                 </div>
                 {d.cap ? <span className="absolute right-2 top-2 text-[10px] text-slate-400">{counts[d.id] || 0}/{d.cap}</span> : null}
@@ -132,7 +136,7 @@ export default function RegistrationForm({ event, distances, counts }: { event: 
               </label>
             );
           })}
-          {!list.length && <p className="text-sm text-slate-500">இந்தப் பிரிவில் தூரம் இல்லை / No distances configured.</p>}
+          {!list.length && <p className="text-sm text-slate-500"><T ta="இந்தப் பிரிவில் தூரம் இல்லை." en="No distances configured." inline /></p>}
         </div>
       </div>
 
@@ -140,10 +144,14 @@ export default function RegistrationForm({ event, distances, counts }: { event: 
       {distance?.coupon_enabled && (
         <div className="px-5 pb-5">
           <label className="label">
-            {distance.coupon_required ? "தகுதிக் குறியீடு" : "தள்ளுபடி குறியீடு"} <small>/ {distance.coupon_required ? "Eligibility Code (required)" : "Coupon Code (optional)"}</small>
+            <T
+              ta={distance.coupon_required ? "தகுதிக் குறியீடு" : "தள்ளுபடி குறியீடு"}
+              en={distance.coupon_required ? "Eligibility Code (required)" : "Coupon Code (optional)"}
+              inline
+            />
           </label>
           {distance.coupon_required && (
-            <p className="mb-2 flex items-start gap-1.5 text-xs text-amber-700"><ShieldAlert size={14} className="mt-0.5 shrink-0" /> கடந்த போட்டியின் முன்னணி வெற்றியாளர்களுக்கு மட்டும் / Only for qualified past top winners.</p>
+            <p className="mb-2 flex items-start gap-1.5 text-xs text-amber-700"><ShieldAlert size={14} className="mt-0.5 shrink-0" /> <T ta="கடந்த போட்டியின் முன்னணி வெற்றியாளர்களுக்கு மட்டும்." en="Only for qualified past top winners." inline /></p>
           )}
           <div className="relative">
             <input className={`input pr-10 font-mono uppercase tracking-wider ${coupon.status === "ok" ? "border-emerald-500" : coupon.status === "bad" ? "border-rose-400" : ""}`}
@@ -154,39 +162,45 @@ export default function RegistrationForm({ event, distances, counts }: { event: 
               {coupon.status === "bad" && <XCircle size={18} className="text-rose-500" />}
             </span>
           </div>
-          {coupon.msg && <p className={`mt-1.5 text-xs font-medium ${coupon.status === "ok" ? "text-emerald-700" : "text-rose-600"}`}>{coupon.msg}</p>}
+          {(coupon.msgTa || coupon.msgEn) && (
+            <p className={`mt-1.5 text-xs font-medium ${coupon.status === "ok" ? "text-emerald-700" : "text-rose-600"}`}>
+              <T ta={<span className="font-tamil">{coupon.msgTa}</span>} en={coupon.msgEn} inline />
+            </p>
+          )}
         </div>
       )}
 
       {/* 4. Participants */}
       <div className="space-y-5 border-t border-slate-100 bg-slate-50/50 p-5">
-        <p className="flex flex-wrap items-center gap-x-2 text-sm font-bold text-navy"><Users size={18} /> ரேக்ளா வண்டி இணை <span className="font-medium text-slate-400">/ Rekla Cart Pairing (2 Bulls)</span></p>
-        <MemberSearch label={<>போட்டியாளர் 01 <small>/ Participant 01</small></>} value={p1} onChange={setP1} phone={p1Phone} onPhoneChange={setP1Phone} excludeId={same ? null : p2?.id} />
+        <p className="flex flex-wrap items-center gap-x-2 text-sm font-bold text-navy"><Users size={18} /> <T ta={<span className="font-tamil">ரேக்ளா வண்டி இணை (2 காளைகள்)</span>} en="Rekla Cart Pairing (2 Bulls)" inline /></p>
+        <MemberSearch label={<T ta={<span className="font-tamil">போட்டியாளர் 01</span>} en="Participant 01" inline />} value={p1} onChange={setP1} phone={p1Phone} onPhoneChange={setP1Phone} excludeId={same ? null : p2?.id} />
 
         <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5">
           <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[#0F172A]" checked={same} onChange={(e) => setSame(e.target.checked)} />
           <span className="text-sm">
-            <span className="font-tamil font-semibold">இரண்டாவது காளையும் 01 க்குச் சொந்தமானது</span>
-            <span className="block text-xs text-slate-500">Both bulls belong to the same owner (Participant 01)</span>
+            <T
+              ta={<span className="font-tamil font-semibold">இரண்டாவது காளையும் 01 க்குச் சொந்தமானது</span>}
+              en={<span className="font-semibold">Both bulls belong to the same owner (Participant 01)</span>}
+            />
           </span>
         </label>
 
         {!same && (
-          <MemberSearch label={<>போட்டியாளர் 02 <small>/ Participant 02</small></>} value={p2} onChange={setP2} phone={p2Phone} onPhoneChange={setP2Phone} excludeId={p1?.id} />
+          <MemberSearch label={<T ta={<span className="font-tamil">போட்டியாளர் 02</span>} en="Participant 02" inline />} value={p2} onChange={setP2} phone={p2Phone} onPhoneChange={setP2Phone} excludeId={p1?.id} />
         )}
       </div>
 
       {/* Total + submit */}
       <div className="border-t border-slate-100 p-5">
         <div className="mb-4 space-y-1.5 rounded-xl bg-slate-50 p-4 text-sm">
-          <div className="flex justify-between"><span className="text-slate-600">நுழைவுக் கட்டணம் / Entry fee</span><span className="font-semibold">{fmtINR(fee)}</span></div>
-          {coupon.status === "ok" && <div className="flex justify-between text-emerald-700"><span>தள்ளுபடி / Discount ({code})</span><span className="font-semibold">− {fmtINR(coupon.discount)}</span></div>}
-          <div className="flex justify-between border-t border-slate-200 pt-2 text-base"><span className="font-bold text-navy">மொத்தம் / Total</span><span className="font-extrabold text-navy">{fmtINR(total)}</span></div>
+          <div className="flex justify-between"><span className="text-slate-600"><T ta="நுழைவுக் கட்டணம்" en="Entry fee" inline /></span><span className="font-semibold">{fmtINR(fee)}</span></div>
+          {coupon.status === "ok" && <div className="flex justify-between text-emerald-700"><span><T ta={`தள்ளுபடி (${code})`} en={`Discount (${code})`} inline /></span><span className="font-semibold">− {fmtINR(coupon.discount)}</span></div>}
+          <div className="flex justify-between border-t border-slate-200 pt-2 text-base"><span className="font-bold text-navy"><T ta="மொத்தம்" en="Total" inline /></span><span className="font-extrabold text-navy">{fmtINR(total)}</span></div>
         </div>
         {error && <p className="mb-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 ring-1 ring-rose-200">{error}</p>}
         <button type="submit" disabled={submitting} className="btn-primary w-full py-3.5 text-base">
           {submitting ? <Loader2 className="animate-spin" size={18} /> : null}
-          <span className="flex flex-col items-center sm:flex-row sm:gap-2"><span className="font-tamil">பதிவு செய்து கட்டணம் செலுத்தவும்</span> <span className="text-sm font-normal opacity-70">(Register &amp; Pay)</span></span>
+          <T ta={<span className="font-tamil">பதிவு செய்து கட்டணம் செலுத்தவும்</span>} en="Register & Pay" inline />
           {!submitting && <ArrowRight size={18} />}
         </button>
       </div>

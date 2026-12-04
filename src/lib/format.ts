@@ -51,3 +51,11 @@ export const maskPhone = (p?: string | null) => {
 };
 export const isToday = (d: string) => d.slice(0, 10) === new Date().toISOString().slice(0, 10);
 export const isPast = (d: string) => d.slice(0, 10) < new Date().toISOString().slice(0, 10);
+
+/** Split a stored bilingual string like "கொங்கு ரேக்ளா / Kongu Rekla" into its two halves. */
+export function splitBi(v?: string | null): { ta: string; en: string } {
+  const str = (v || "").trim();
+  const i = str.indexOf("/");
+  if (i === -1) return { ta: str, en: str };
+  return { ta: str.slice(0, i).trim(), en: str.slice(i + 1).trim() };
+}

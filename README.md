@@ -1,6 +1,15 @@
 # காங்கேயம் ரேக்ளா பதிவு · Kangeyam Rekla Registration
 
-A full-stack, mobile-responsive, bilingual (Tamil primary, English subtitles) web app built with Next.js 15 (App Router), Tailwind CSS, Lucide icons, and Supabase/PostgreSQL. It supports Razorpay and Cashfree payments and sends WhatsApp confirmations via the Meta Cloud API or AiSensy.
+A full-stack, mobile-responsive, bilingual web app built with Next.js 15 (App Router), Tailwind CSS, Lucide icons, and Supabase/PostgreSQL. It supports Razorpay and Cashfree payments and sends WhatsApp confirmations via the Meta Cloud API or AiSensy.
+
+## Language switch (தமிழ் / English)
+A **தமிழ் | English** toggle sits in the navbar on every page (desktop and mobile). The choice is stored in the `kr_lang` cookie and re-renders the whole site in **one language only** — no mixed "Tamil / English" labels anywhere.
+
+- Server pages read the cookie with `getLang()` (`src/lib/lang.ts`); `generateMetadata()` also switches the page title.
+- Every component uses the `<T ta={...} en={...} />` helper (`src/components/T.tsx`). Both strings are rendered and CSS (`html[data-lang]` rules in `globals.css`) hides the inactive one, so components work unchanged from server *and* client code.
+- Paper receipts and the WhatsApp message follow the event's own language fields.
+
+To add a language, extend `Lang` in `src/lib/lang.ts`, add a `[data-lang]` CSS rule and pass its strings to `<T>`.
 
 ## Quick start
 ```bash
